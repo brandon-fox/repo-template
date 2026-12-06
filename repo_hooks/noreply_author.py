@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 
 from repo_hooks._git import commits_in, git, outgoing_range
 
@@ -19,9 +20,12 @@ WEB_FLOW = "noreply@github.com"
 def main() -> int:
     allowed = re.compile(os.environ.get("NOREPLY_AUTHOR_RE", DEFAULT_RE))
     problems: list[str] = []
-    configured = git("config", "user.email").strip()
+    try:
+        configured = git("config", "user.email").strip()
+    except subprocess.CalledProcessError:
+        configured = ""
     if not allowed.search(configured):
-        problems.append("git config user.email is not a noreply address")
+        problems.append("git config user.email is unset or not a noreply address")
     for sha in commits_in(outgoing_range()):
         author, committer = git("log", "-1", "--format=%ae%n%ce", sha).split("\n")[:2]
         if not allowed.search(author):
