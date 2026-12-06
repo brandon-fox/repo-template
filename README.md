@@ -9,8 +9,9 @@ A GitHub template repository that starts a project in a state that already passe
 1. Click **Use this template** on GitHub (or `gh repo create <name> --template brandon-fox/repo-template --public`).
 2. Replace `README.md` with `TEMPLATE_README.md`, fill in the name, the one-line description and the Status line.
 3. Fill in `CITATION.cff` (title, repository URL, abstract, date).
-4. Delete what the project does not need (`specs/`, `docs/adr/`), keep what it does.
-5. Push. The `ade-axioms` workflow runs on the first pull request and fails if any axiom is broken.
+4. Delete what the project does not need (`specs/`, `docs/adr/`), keep what it does. Delete `repo_hooks/`, `pyproject.toml` and `.pre-commit-hooks.yaml`, and switch `.pre-commit-config.yaml` to the pinned remote form shown in `.pre-commit-hooks.yaml`, so the hooks have one home.
+5. Run `pre-commit install` once, which installs both the commit and the push hooks.
+6. Push. The `ade-axioms` workflow runs on the first pull request and fails if any axiom is broken.
 
 ## What is in the box
 
@@ -25,6 +26,25 @@ A GitHub template repository that starts a project in a state that already passe
 | `.gitattributes` | LF line endings everywhere. |
 | `specs/` and `docs/adr/` | Where the spec and the decisions go. A spec template and an ADR template are included. |
 | `scripts/principles_audit.sh` | The audit (below). |
+| `AGENTS.md` | A short pointer for coding agents: the rules are the hooks, CI and ADRs, not prose. |
+| `.pre-commit-hooks.yaml`, `repo_hooks/` | The pre-push gate (below), published so any repository can pin it. |
+
+## The pre-push gate
+
+Two hooks run when you push, before anything leaves the machine ([ADR 0001](docs/adr/0001-pre-push-gate.md)):
+
+| Hook | Blocks a push when |
+|---|---|
+| `leak-scan` | a pushed file or outgoing commit message holds a user home path, a personal email, or a term from your private terms file |
+| `noreply-author` | `git config user.email`, or any outgoing commit's author or committer, is not a GitHub noreply address |
+
+Your username and machine names go in `~/.config/leak-scan/terms.txt` (one regex per line), outside every repository, so the scanner never publishes them. Any repository can use the hooks:
+
+```yaml
+- repo: https://github.com/brandon-fox/repo-template
+  rev: <commit sha>
+  hooks: [{id: leak-scan}, {id: noreply-author}]
+```
 
 ## The principles audit
 

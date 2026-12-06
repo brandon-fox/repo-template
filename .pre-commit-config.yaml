@@ -1,0 +1,21 @@
+# This repository runs its own published hooks from the working tree.
+# `language: python` puts a venv python first on PATH, so `python -m` works on
+# Windows and Linux alike. A repository made from this template should replace
+# this local block with the pinned remote form shown in .pre-commit-hooks.yaml.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: leak-scan
+        name: leak scan (local paths, personal emails, private terms)
+        entry: python -m repo_hooks.leak_scan
+        language: python
+        types: [text]
+        stages: [pre-push]
+      - id: noreply-author
+        name: noreply authorship
+        entry: python -m repo_hooks.noreply_author
+        language: python
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

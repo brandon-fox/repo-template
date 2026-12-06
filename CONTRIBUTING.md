@@ -13,6 +13,10 @@ The spec comes first. A behaviour change starts with a specification in `specs/`
 - **Conventional subject.** `feat(scope): …`, `fix(scope): …`, `docs: …`, `chore: …`. The body says why, not what; the diff already says what.
 - **Attributed.** Commit as yourself. If an AI tool produced part of the change, keep it in the trailers (`Co-Authored-By:`), so authorship is honest both ways.
 
+## Before you push
+
+Run `pre-commit install` once. It installs the pre-push gate, which blocks local paths, personal emails and non-noreply authors ([ADR 0001](docs/adr/0001-pre-push-gate.md)).
+
 ## Every pull request
 
 - CI must be green: the First-ADE axioms, plus whatever this repository adds.

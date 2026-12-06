@@ -1,0 +1,19 @@
+# Packages repo_hooks so other repositories can use the hooks in
+# .pre-commit-hooks.yaml with `repo: https://github.com/brandon-fox/repo-template`.
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-template-hooks"
+version = "0.1.0"
+description = "Pre-push hooks: leak-scan and noreply-author"
+license = "MIT"
+requires-python = ">=3.9"
+
+[project.scripts]
+leak-scan = "repo_hooks.leak_scan:main"
+noreply-author = "repo_hooks.noreply_author:main"
+
+[tool.setuptools]
+packages = ["repo_hooks"]
