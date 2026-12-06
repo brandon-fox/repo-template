@@ -1,0 +1,17 @@
+# Hooks other repositories can use. Pin rev to a commit SHA:
+#   - repo: https://github.com/brandon-fox/repo-template
+#     rev: <sha>
+#     hooks: [{id: leak-scan}, {id: noreply-author}]
+- id: leak-scan
+  name: leak scan (local paths, personal emails, private terms)
+  entry: leak-scan
+  language: python
+  types: [text]
+  stages: [pre-push]
+- id: noreply-author
+  name: noreply authorship
+  entry: noreply-author
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-push]
